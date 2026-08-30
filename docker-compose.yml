@@ -1,0 +1,22 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:15
+    container_name: security-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER:     admin
+      POSTGRES_PASSWORD: admin123
+      POSTGRES_DB:       secure_bank
+    ports:
+      - "5432:5432"
+    volumes:
+      # First-boot bootstrap order: schema → roles → users.
+      - ./postgresql/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./postgresql/roles.sql:/docker-entrypoint-initdb.d/02-roles.sql:ro
+      - ./postgresql/users.sql:/docker-entrypoint-initdb.d/03-users.sql:ro
+      - secdb_data:/var/lib/postgresql/data
+
+volumes:
+  secdb_data:
